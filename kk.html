@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Atelier & Suivi Stagiaires - OFPPT</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #eff6ff;
+            --accent: #059669;
+            --accent-hover: #047857;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(10px);
+            color: #fff;
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.12);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #3b82f6, #10b981);
+            display: grid;
+            place-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .brand-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .nav-stats {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            color: #e2e8f0;
+        }
+
+        .stat-pill strong {
+            color: #34d399;
+        }
+
+        /* Main Layout */
+        .wrapper {
+            max-width: 920px;
+            margin: 28px auto;
+            padding: 0 16px 60px;
+        }
+
+        /* Composer Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
+            margin-bottom: 28px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-stats { display: none; }
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.94rem;
+            color: var(--text-main);
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            background: #fff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .title-input {
+            font-weight: 600 !important;
+            background: #fff !important;
+        }
+
+        /* Tasks / Tirets Box */
+        .tasks-box {
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .tasks-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .task-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: #334155;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #1e293b;
+        }
+
+        .task-chips {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .task-chip {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .task-remove {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .task-remove:hover {
+            color: var(--danger);
+        }
+
+        /* Photo Picker */
+        .media-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .upload-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-btn:hover {
+            background: #dbeafe;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .preview-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #imagePreview {
+            width: 54px;
+            height: 54px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .clear-img-btn {
+            display: none;
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            border-radius: 7px;
+            padding: 5px 10px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Action Buttons */
+        .actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #fff;
+            border: none;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.94rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+            transition: transform 0.15s, box-shadow 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.32);
+        }
+
+        .btn-export {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-export:hover {
+            background: var(--accent-hover);
+        }
+
+        /* Feed Toolbar */
+        .feed-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .feed-toolbar h3 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .search-box {
+            width: 280px;
+            max-width: 100%;
+            background: #fff !important;
+        }
+
+        /* Feed Post Card */
+        .post-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .post-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07);
+        }
+
+        .post-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+            color: var(--primary);
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 0.98rem;
+            color: var(--text-main);
+        }
+
+        .user-sub {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            flex-wrap: wrap;
+        }
+
+        .group-badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.76rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        .time-text {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .delete-post {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 4px 8px;
+        }
+
+        .delete-post:hover {
+            background: #fef2f2;
+            color: var(--danger);
+        }
+
+        .post-title {
+            margin: 0 0 10px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .post-bullets {
+            margin: 0 0 14px;
+            padding-left: 20px;
+            color: #334155;
+        }
+
+        .post-bullets li {
+            margin-bottom: 5px;
+        }
+
+        .post-photo {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            cursor: zoom-in;
+        }
+
+        .post-tag {
+            display: inline-block;
+            background: #ecfdf5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: var(--surface);
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            color: var(--text-muted);
+        }
+
+        /* Lightbox Modal */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            display: none;
+            place-items: center;
+            z-index: 100;
+            padding: 20px;
+        }
+
+        .lightbox.open {
+            display: grid;
+        }
+
+        .lightbox img {
+            max-width: 95%;
+            max-height: 88vh;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <div class="brand-icon">⚙️</div>
+        <div>
+            <div class="brand-title">Suivi des Interventions</div>
+            <div class="brand-sub">Espace Stagiaires • OFPPT</div>
+        </div>
+    </div>
+    <div class="nav-stats">
+        <div class="stat-pill">Rapports: <strong id="statTotal">0</strong></div>
+        <div class="stat-pill">Avec photos: <strong id="statPhotos">0</strong></div>
+    </div>
+</nav>
+
+<main class="wrapper">
+    <!-- Formulaire -->
+    <section class="card">
+        <div class="card-header">
+            <h2>✍️ Nouveau Rapport d'Intervention</h2>
+        </div>
+
+        <div class="grid-2">
+            <input type="text" id="stagiaireName" placeholder="Nom et prénom du stagiaire">
+            <input type="text" id="stagiaireGroup" placeholder="Filière / Groupe (ex: Maintenance Plasturgie)">
+        </div>
+
+        <div class="field">
+            <select id="activityType">
+                <option value="Maintenance Curative">🔧 Maintenance Curative</option>
+                <option value="Maintenance Préventive">🛡️ Maintenance Préventive</option>
+                <option value="Travaux Pratiques (Atelier)">🏭 Travaux Pratiques (Atelier)</option>
+                <option value="Stage en Entreprise">🏢 Stage en Entreprise</option>
+                <option value="Cours / Séance Technique">📚 Cours / Séance Technique</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <input type="text" id="interventionTitle" class="title-input" placeholder="Titre de l'intervention (ex: Remplacement vérin hydraulique presse N°3)">
+        </div>
+
+        <div class="tasks-box">
+            <span class="tasks-label">Étapes réalisées (Entrée أو زر الإضافة لتحويلها إلى عارضة)</span>
+            <div class="task-row">
+                <input type="text" id="singleTaskInput" placeholder="Écrire une étape puis appuyer sur Entrée..." onkeypress="handleEnter(event)">
+                <button type="button" class="btn-secondary" onclick="ajouterTache()">+ Ajouter</button>
+            </div>
+            <ul class="task-chips" id="tempTasksList"></ul>
+        </div>
+
+        <div class="media-row">
+            <label for="photoInput" class="upload-btn">📷 Choisir une photo</label>
+            <input type="file" id="photoInput" accept="image/*" onchange="previsualiserImage(event)">
+
+            <div class="preview-wrap">
+                <span id="photoName" style="font-size: 0.82rem; color: var(--text-muted);"></span>
+                <img id="imagePreview" alt="Aperçu">
+                <button type="button" class="clear-img-btn" id="clearImgBtn" onclick="effacerImage()">✕</button>
+            </div>
+        </div>
+
+        <div class="actions-bar">
+            <button type="button" class="btn-primary" onclick="ajouterPost()">Publier l'intervention</button>
+            <button type="button" class="btn-export" onclick="exporterDonnees()">📥 Exporter CSV</button>
+        </div>
+    </section>
+
+    <!-- Fil -->
+    <div class="feed-toolbar">
+        <h3>📋 Journal des interventions (<span id="postCount">0</span>)</h3>
+        <input type="text" id="searchInput" class="search-box" onkeyup="afficherPosts()" placeholder="🔍 Rechercher nom, titre, groupe...">
+    </div>
+
+    <div id="feedContainer"></div>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="fermerLightbox()">
+    <img id="lightboxImg" src="" alt="Agrandissement">
+</div>
+
+<script>
+    let currentTasks = [];
+    let currentImageBase64 = "";
+
+    let posts = JSON.parse(localStorage.getItem('ofppt_posts_v3')) || [
+        {
+            id: 1,
+            name: "Youssef El Mansouri",
+            group: "Maintenance Plasturgie",
+            type: "Maintenance Curative",
+            title: "Diagnostic et réparation d'une fuite sur circuit hydraulique",
+            tasks: [
+                "Consignation complète de la presse à injection",
+                "Identification de la fuite au niveau du raccord principal",
+                "Changement du joint d'étanchéité et resserrage au couple",
+                "Test de pression et remise en service sécurisée"
+            ],
+            image: "",
+            date: new Date().toLocaleDateString('fr-FR') + " • " + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+        }
+    ];
+
+    function sauvegarder() {
+        try {
+            localStorage.setItem('ofppt_posts_v3', JSON.stringify(posts));
+        } catch (e) {
+            alert("المساحة ديال المتصفح عمرات حيت الصور كثار. مسح شي منشورات قديمة.");
+        }
+    }
+
+    function getInitials(name) {
+        return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || "").join("") || "ST";
+    }
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            ajouterTache();
+        }
+    }
+
+    function ajouterTache() {
+        const input = document.getElementById('singleTaskInput');
+        const val = input.value.trim();
+        if (!val) return;
+        currentTasks.push(val);
+        input.value = "";
+        afficherTachesTemp();
+    }
+
+    function supprimerTacheTemp(index) {
+        currentTasks.splice(index, 1);
+        afficherTachesTemp();
+    }
+
+    function afficherTachesTemp() {
+        const list = document.getElementById('tempTasksList');
+        list.innerHTML = currentTasks.map((task, idx) => `
+            <li class="task-chip">
+                <span>— ${escapeHtml(task)}</span>
+                <button type="button" class="task-remove" onclick="supprimerTacheTemp(${idx})">✕</button>
+            </li>
+        `).join('');
+    }
+
+    function previsualiserImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        document.getElementById('photoName').innerText = file.name;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const MAX_WIDTH = 850;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > MAX_WIDTH) {
+                    height *= MAX_WIDTH / width;
+                    width = MAX_WIDTH;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+
+                currentImageBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                const preview = document.getElementById('imagePreview');
+                preview.src = currentImageBase64;
+                preview.style.display = "block";
+                document.getElementById('clearImgBtn').style.display = "inline-block";
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function effacerImage() {
+        currentImageBase64 = "";
+        document.getElementById('photoInput').value = "";
+        document.getElementById('imagePreview').style.display = "none";
+        document.getElementById('clearImgBtn').style.display = "none";
+        document.getElementById('photoName').innerText = "";
+    }
+
+    function ajouterPost() {
+        const name = document.getElementById('stagiaireName').value.trim();
+        const group = document.getElementById('stagiaireGroup').value.trim();
+        const type = document.getElementById('activityType').value;
+        const title = document.getElementById('interventionTitle').value.trim();
+
+        const pendingTask = document.getElementById('singleTaskInput').value.trim();
+        if (pendingTask) {
+            currentTasks.push(pendingTask);
+            document.getElementById('singleTaskInput').value = "";
+        }
+
+        if (!name || !group || !title || currentTasks.length === 0) {
+            alert("عفاك عمّر السمية، الفوج، العنوان، وزيد على الأقل عارضة وحدة.");
+            return;
+        }
+
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('fr-FR') + " • " + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+        posts.unshift({
+            id: Date.now(),
+            name,
+            group,
+            type,
+            title,
+            tasks: [...currentTasks],
+            image: currentImageBase64,
+            date: dateStr
+        });
+
+        sauvegarder();
+        afficherPosts();
+
+        document.getElementById('interventionTitle').value = "";
+        currentTasks = [];
+        afficherTachesTemp();
+        effacerImage();
+    }
+
+    function supprimerPost(id) {
+        if (confirm("واش متأكد بغيتي تمسح هاد التقرير؟")) {
+            posts = posts.filter(p => p.id !== id);
+            sauvegarder();
+            afficherPosts();
+        }
+    }
+
+    function ouvrirLightbox(src) {
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightbox').classList.add('open');
+    }
+
+    function fermerLightbox() {
+        document.getElementById('lightbox').classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    function afficherPosts() {
+        const container = document.getElementById('feedContainer');
+        const filter = document.getElementById('searchInput').value.toLowerCase();
+
+        document.getElementById('statTotal').innerText = posts.length;
+        document.getElementById('statPhotos').innerText = posts.filter(p => p.image).length;
+
+        const filtered = posts.filter(p =>
+            p.name.toLowerCase().includes(filter) ||
+            p.group.toLowerCase().includes(filter) ||
+            p.title.toLowerCase().includes(filter) ||
+            p.tasks.some(t => t.toLowerCase().includes(filter))
+        );
+
+        document.getElementById('postCount').innerText = filtered.length;
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<div class="empty-state">ما كاين حتى تقرير مطابق للبحث.</div>`;
+            return;
+        }
+
+        container.innerHTML = filtered.map(post => {
+            const bullets = post.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('');
+            const photoHtml = post.image
+                ? `<img src="${post.image}" class="post-photo" onclick="ouvrirLightbox('${post.image}')" title="كبر التصويرة">`
+                : '';
+
+            return `
+                <article class="post-card">
+                    <div class="post-top">
+                        <div class="user-meta">
+                            <div class="avatar">${getInitials(post.name)}</div>
+                            <div>
+                                <div class="user-name">${escapeHtml(post.name)}</div>
+                                <div class="user-sub">
+                                    <span class="group-badge">${escapeHtml(post.group)}</span>
+                                    <span class="time-text">${escapeHtml(post.date)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="delete-post" onclick="supprimerPost(${post.id})" title="حذف">🗑</button>
+                    </div>
+
+                    <h4 class="post-title">${escapeHtml(post.title)}</h4>
+                    <ul class="post-bullets">${bullets}</ul>
+                    ${photoHtml}
+                    <span class="post-tag">${escapeHtml(post.type)}</span>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function exporterDonnees() {
+        if (posts.length === 0) {
+            alert("ما كاين حتى تقرير للتصدير.");
+            return;
+        }
+        let csv = "data:text/csv;charset=utf-8,\uFEFFDate;Stagiaire;Groupe;Type;Titre;Etapes\n";
+        posts.forEach(p => {
+            const title = p.title.replace(/;/g, ",");
+            const steps = p.tasks.map(t => "- " + t.replace(/;/g, ",")).join(" | ");
+            csv += `${p.date};${p.name};${p.group};${p.type};${title};${steps}\n`;
+        });
+        const link = document.createElement("a");
+        link.href = encodeURI(csv);
+        link.download = "Interventions_OFPPT.csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    afficherPosts();
+</script>
+
+</body>
+</html>
